@@ -62,7 +62,7 @@ There were no reviews on the site. A reviews section now shows an honest empty s
 
 ## Fonts
 
-Bricolage Grotesque, Instrument Sans and JetBrains Mono are under the SIL Open Font License 1.1. License files are in `fonts/`, and the site credits them on its "Font licenses" page.
+Archivo and JetBrains Mono are under the SIL Open Font License 1.1. License files are in `fonts/`, and the site credits them on its "Font licenses" page.
 
 ## Owner to-do before launch
 
