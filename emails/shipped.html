@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Transactional email: send when the order leaves, with the carrier's tracking link. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Handshake order {{order_number}} has shipped</title>
+</head>
+<body style="margin:0;padding:0;background:#ebebe8;font-family:Helvetica,Arial,sans-serif;color:#141413;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ebebe8;">
+  <tr><td align="center" style="padding:32px 16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#f7f7f5;border:1px solid #141413;border-radius:6px;">
+      <tr><td style="padding:32px;">
+        <p style="margin:0 0 24px;font-size:20px;font-weight:bold;">Handshake</p>
+        <h1 style="margin:0 0 12px;font-size:24px;">Your cards are on the way</h1>
+        <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#3d3d39;">Order {{order_number}} shipped with {{carrier}}. It should arrive {{delivery_estimate}}.</p>
+        <p style="margin:0 0 24px;"><a href="{{tracking_url}}" style="display:inline-block;background:#141413;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:6px;">Track your package</a></p>
+        <p style="margin:0;font-size:14px;line-height:1.5;color:#5c5c57;">When it arrives, hold a card near the top of your phone to check it opens {{card_link}}. Not working? <a href="{{phones_url}}" style="color:#141413;">See phone tips</a> or reply to this email.</p>
+      </td></tr>
+    </table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
+      <tr><td style="padding:20px 32px;font-size:12px;line-height:1.6;color:#5c5c57;">
+        {{business_legal_name}}, {{business_address}}<br>
+        <a href="{{privacy_url}}" style="color:#5c5c57;">Privacy policy</a> · <a href="{{refund_url}}" style="color:#5c5c57;">Refund policy</a> · <a href="{{preferences_url}}" style="color:#5c5c57;">Email preferences</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

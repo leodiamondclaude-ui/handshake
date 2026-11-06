@@ -1,6 +1,16 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Handshake</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="NFC business cards. Tap one on a phone and your contact, website or profile opens. Onyx $19, engraved Customized $29, Business Pack $79.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23141413'/%3E%3Cg fill='none' stroke='%23ecece8' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 8.5a6 6 0 0 1 0 7'/%3E%3Cpath d='M11 6a10 10 0 0 1 0 12'/%3E%3Cpath d='M15 3.5a14 14 0 0 1 0 17'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Handshake NFC business cards">
+<meta property="og:description" content="Tap a card on a phone and your contact, website or profile opens. No app needed.">
+<meta property="og:url" content="https://leodiamondclaude-ui.github.io/handshake/">
+<meta property="og:image" content="https://leodiamondclaude-ui.github.io/handshake/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Fonts are self-hosted (no requests to Google). Both are SIL Open Font License 1.1; see fonts/OFL-*.txt. */
 @font-face { font-family: "Archivo"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url("fonts/Archivo-latin.woff2") format("woff2"); }
@@ -332,7 +342,7 @@ main:focus, [tabindex="-1"]:focus { outline: none; }
 @media (max-width: 860px) { .legal { grid-template-columns: 1fr; gap: 16px; } .legal nav { position: static; display: flex; flex-wrap: wrap; } }
 
 /* Footer */
-footer .cols { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 32px; }
+footer .cols { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 32px; }
 footer .cols > * { min-width: 0; }
 footer h2 { font: 650 14px/1 var(--body); font-stretch: 100%; color: var(--ink); margin: 0 0 14px; letter-spacing: 0; }
 footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
@@ -340,7 +350,20 @@ footer a, footer .link-btn { color: var(--muted); font-size: 14px; }
 footer a:hover, footer .link-btn:hover { color: var(--ink); }
 footer address { font-style: normal; display: grid; gap: 4px; }
 footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-@media (max-width: 760px) { footer .cols { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { footer .cols { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { footer .cols { grid-template-columns: 1fr; } }
+
+/* Help text, selects, photos and the phone picker */
+.field .help, .help { color: var(--muted); font-size: 13px; }
+.field select { width: 100%; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+.field select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.photos figure { margin: 0; min-width: 0; }
+.photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r); background: var(--plate); display: block; }
+.photos figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+#phoneTabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+@media (max-width: 560px) { #phoneTabs { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } #phoneTabs button + button { border-left: 0; } #phoneTabs button { border-bottom: 1px solid var(--ink); } }
+@media (max-width: 860px) { .legal[style*="1.4fr"] { grid-template-columns: 1fr !important; } }
 
 /* Cookie notice */
 .cookie { position: fixed; z-index: 40; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(400px, calc(100% - 32px)); background: var(--surface); color: var(--ink); border: 1px solid var(--ink); border-radius: var(--r); padding: 18px; box-shadow: 0 16px 30px -20px rgba(0,0,0,.4); display: grid; gap: 12px; }
@@ -488,6 +511,18 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
   };
   const SHIPPING = { flat: 6, freeOver: 75 };
 
+  // Checkout. While shopifyDomain is empty the checkout stays a demo. To take real orders, create the
+  // three products in Shopify and paste each one's variant ID: the cart then opens Shopify's checkout
+  // with every card's engraving details in the order note.
+  const CHECKOUT = { shopifyDomain: "", variants: { onyx: "", custom: "", pack: "" } };
+  const LIVE = !!(CHECKOUT.shopifyDomain && Object.values(CHECKOUT.variants).every(Boolean));
+  // Contact form. Paste a form service's endpoint (Formspree, Basin, Getform...) to switch the form on.
+  // Until then the contact page shows the email address only, so no form sends to nowhere.
+  const CONTACT = { formEndpoint: "" };
+  // Photos of real cards. Add files to a photos/ folder and list them here; the section appears once there is one.
+  // Shape: { src: "photos/onyx-in-hand.jpg", alt: "Onyx card held between two fingers", caption: "Onyx" }
+  const PHOTOS = [];
+
   // Pack size is a placeholder until the owner confirms how many cards the pack includes.
   const PACKS = [
     { size: 10, price: 79 },
@@ -535,7 +570,19 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
 
   // Fields start empty: the preview shows sample text until the customer types their own.
   const SAMPLE = { name: "Your name", role: "Your title", company: "Company name" };
-  const draft = { name: "", role: "", color: "#2b47ff", finish: "matte", logo: null, logoName: "", company: "", packSize: PACKS[0].size, team: "" };
+  const draft = { name: "", role: "", color: "#2b47ff", finish: "matte", logo: null, logoName: "", company: "", packSize: PACKS[0].size, team: "", link: "" };
+  let contactTopic = "";
+
+  // The link a card opens. Accepts a web address with or without https://, an email address or a phone number.
+  function normalizeLink(v) {
+    v = v.trim();
+    if (!v) return "";
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "mailto:" + v;
+    if (/^\+?[\d\s().-]{7,}$/.test(v)) return "tel:" + v.replace(/[^\d+]/g, "");
+    if (!/^[a-z]+:/i.test(v)) v = "https://" + v;
+    try { const u = new URL(v); return /^(https?|mailto|tel):$/.test(u.protocol) && (u.protocol !== "https:" && u.protocol !== "http:" || u.hostname.includes(".")) ? u.href : null; } catch (e) { return null; }
+  }
+  const shortLink = l => l.replace(/^https?:\/\//, "").replace(/^mailto:|^tel:/, "").replace(/\/$/, "");
 
   // Card markup. o: { kind, name, role, color, finish, logo, company, back }
   function card(o) {
@@ -675,6 +722,11 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
         ${tiles(false)}
       </section>
 
+      ${PHOTOS.length ? `<section class="wrap section">
+        <div class="section-head"><h2>In real life</h2></div>
+        <div class="photos">${PHOTOS.map(ph => `<figure><img src="${esc(ph.src)}" alt="${esc(ph.alt)}" loading="lazy"><figcaption>${esc(ph.caption || "")}</figcaption></figure>`).join("")}</div>
+      </section>` : ""}
+
       <section class="wrap section">
         <div class="section-head"><h2>How it works</h2></div>
         <ol class="steps">
@@ -693,6 +745,8 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
             <details open><summary>Does the other person need an app?</summary><p>No. Most iPhones from the iPhone XS onward, and most Android phones with NFC turned on, read the card without an app. The link opens in their browser. Phones without NFC can't read the card.</p></details>
             <details><summary>What is the difference between Onyx and Customized?</summary><p>They are the same matte black card. Onyx comes blank, and Customized is laser-engraved with your name, title and logo.</p></details>
             <details><summary>How does the Business Pack work?</summary><p>You get ${PACKS[0].size} matching cards. Add your company name or logo and list your team's names, and each card is made for that person.</p></details>
+            <details><summary>Will it work with my phone?</summary><p>Almost certainly, if it's an iPhone XS or newer or an Android phone with NFC. <a href="#phones">Check your phone</a>.</p></details>
+            <details><summary>Can I order more than ${PACKS[0].size} cards for a team?</summary><p>Yes. <a href="#contact" data-topic="Team quote">Ask for a quote</a> and tell us how many you need.</p></details>
             <details><summary>What does shipping cost?</summary><p>${SHIP_TEXT} Orders ship in ${ph(BUSINESS.shipTime)}.</p></details>
             <details><summary>Can I return a card?</summary><p>Onyx cards can be returned unused within ${BUSINESS.returnDays} days. Engraved cards are made for you, so they can only be returned if they arrive damaged or with a mistake we made. See the <a href="#refunds">refund policy</a>.</p></details>
           </div>
@@ -729,11 +783,11 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
       if (id === "onyx") {
         preview = card(onyxCard());
         priceHtml = `<span class="price-lg" id="price">${money(p.price)}</span>`;
-        fields = "";
+        fields = linkField("Your contact card, website or profile. You can also send it after you order.");
       } else if (id === "custom") {
         preview = card(customCard());
         priceHtml = `<span class="price-lg" id="price">${money(p.price)}</span>`;
-        fields = nameFields() + logoField("Engraved in the top-left corner. A PNG or SVG with a transparent background works best.");
+        fields = nameFields() + logoField("Engraved in the top-left corner. A PNG or SVG with a transparent background works best.") + linkField("Your contact card, website or profile. You can also send it after you order.");
       } else {
         preview = fan(packCard());
         priceHtml = `<span class="price-lg"><span class="roll" id="price" data-v="${packPrice()}">${money(packPrice())}</span><small id="per">${perCard()}</small></span>`;
@@ -743,7 +797,7 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
           </div>`}
           <div class="field"><label for="f-company">Company name</label><input type="text" id="f-company" maxlength="30" autocomplete="organization" placeholder="${SAMPLE.company}" value="${esc(draft.company)}" aria-describedby="err-company"><span class="err" id="err-company" aria-live="polite"></span></div>
           <div class="field"><label for="f-team">Team names, one per line <span id="teamCount"></span></label><textarea id="f-team" rows="5" placeholder="One name per line" aria-describedby="teamCount err-team">${esc(draft.team)}</textarea><span class="err" id="err-team" aria-live="polite"></span></div>
-          ${colorField()}${finishField()}${logoField("Printed on every card in the pack.")}`;
+          ${colorField()}${finishField()}${logoField("Printed on every card in the pack.")}${linkField("One link for every card, such as your company site. You can send each person's own link after you order.")}`;
       }
       const backO = id === "onyx" ? onyxCard() : id === "custom" ? customCard() : packCard();
       return `
@@ -769,8 +823,11 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
             <button class="btn primary" id="add" type="button"><span>Add to cart · <span class="roll" id="addTotal" data-v="${id === "pack" ? packPrice() : p.price}">${money(id === "pack" ? packPrice() : p.price)}</span></span></button>
           </div>
           <p class="ship-note">${SHIP_TEXT}</p>
+          ${id === "onyx" ? "" : `<p class="ship-note">Before we engrave, we email you a proof to approve.</p>`}
+          ${id === "pack" ? `<p class="ship-note">Need more than ${PACKS[0].size} cards? <a href="#contact" data-topic="Team quote">Ask for a quote</a>.</p>` : ""}
           <dl class="facts">
             <div><dt>Size</dt><dd>85.6 × 54 mm, standard card size</dd></div>
+            <div><dt>Works with</dt><dd><a href="#phones">Most phones with NFC</a></dd></div>
             <div><dt>Ships in</dt><dd>${ph(BUSINESS.shipTime)}</dd></div>
             <div><dt>Returns</dt><dd>${id === "onyx" ? `Unused, within ${BUSINESS.returnDays} days` : "Only if damaged or made wrong"}</dd></div>
           </dl>
@@ -815,7 +872,7 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
             <label class="check" for="c-news"><span class="box"><input type="checkbox" id="c-news"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.4 3.4L15.2 6.6"/></svg></span><span>Email me about new cards and offers. <small>Optional. You can unsubscribe from any email.</small></span></label>
             <button class="btn primary full" type="submit" id="checkout" style="margin-top:18px">Checkout</button>
           </form>
-          <p class="note">${ship ? `Orders of ${money(SHIPPING.freeOver)} or more ship free.` : "Your order ships free."} Checkout is a demo and no payment is taken.</p>
+          <p class="note">${ship ? `Orders of ${money(SHIPPING.freeOver)} or more ship free.` : "Your order ships free."} ${LIVE ? "You'll pay on Shopify's secure checkout." : "Checkout is a demo and no payment is taken."}${cart.some(l => l.logoName) ? " After you order, reply to your confirmation email with your logo file." : ""}</p>
         </aside>
       </section>`;
     },
@@ -830,6 +887,7 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
           <thead><tr><th scope="col">Information</th><th scope="col">Why</th><th scope="col">Legal basis</th></tr></thead>
           <tbody>
             <tr><td>Text you type for engraving (names, titles, company name) and any logo you upload</td><td>To make your cards</td><td>Performing our contract with you</td></tr>
+            <tr><td>The link you want your card to open</td><td>To program your card</td><td>Performing our contract with you</td></tr>
             <tr><td>Name, shipping address and email at checkout</td><td>To ship your order and send order updates</td><td>Performing our contract with you</td></tr>
             <tr><td>Payment details</td><td>To take payment. These go straight to our payment provider; we don't see or store your full card number.</td><td>Performing our contract with you</td></tr>
             <tr><td>Your email, only if you tick the marketing box</td><td>To send news and offers</td><td>Your consent, which you can withdraw at any time</td></tr>
@@ -840,7 +898,7 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
         <h2>Team members' names</h2>
         <p>If you order a Business Pack, you give us your colleagues' names to engrave. Only send names you are allowed to share. We use them only to make the cards.</p>
         <h2>Who we share it with</h2>
-        <p>We share information only with the companies that help us fulfil your order: our payment provider ${ph("[name]")}, our shipping carrier ${ph("[name]")}, our email provider ${ph("[name]")} and our web host ${ph("[name]")}. We don't sell or rent your personal information.</p>
+        <p>We share information only with the companies that help us fulfil your order: our payment provider ${ph("[name]")}, our shipping carrier ${ph("[name]")}, our email provider ${ph("[name]")}, our contact form provider ${ph("[name]")} and our web host ${ph("[name]")}. Checkout runs on ${ph("[Shopify]")}, which handles your payment and address under its own privacy policy. We don't sell or rent your personal information.</p>
         <h2>How long we keep it</h2>
         <p>We keep order records for ${ph("[X years]")} for tax and accounting. We delete engraving text and logos ${ph("[X days]")} after your order ships. Marketing emails stop as soon as you unsubscribe.</p>
         <h2>Your rights</h2>
@@ -900,8 +958,93 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
         </table></div>
         <p>Both are needed for features you ask for, so they don't require consent. They stay on your device and are never sent to us or anyone else.</p>
         <p>Fonts are hosted on this site, so no requests go to font services. This site loads no third-party scripts.</p>
+        <p>When you check out, you move to ${ph("[Shopify]")}'s checkout page. That page is run by ${ph("[Shopify]")} and sets its own cookies, which its cookie policy covers.</p>
         <p>If we ever add optional cookies, such as analytics, we will ask for your consent first and you will be able to say no just as easily.</p>
         <p><button type="button" class="btn ghost" id="clearData">Clear my cart and settings from this browser</button></p>`);
+    },
+
+    phones() {
+      const PH = {
+        iphone: { name: "iPhone", body: `
+          <p><b>iPhone XS, XS Max, XR and every newer iPhone</b> read the card on their own. The phone just needs to be unlocked with the screen on.</p>
+          <p><b>Where to tap:</b> the top edge of the back, near the camera.</p>
+          <p><b>iPhone 7, 8 and X</b> can read it too, but only after opening the NFC Tag Reader in Control Center. On iOS 14 or later, add it in Settings, then Control Center.</p>
+          <p><b>iPhone 6s and older</b> can't read NFC cards.</p>` },
+        samsung: { name: "Samsung Galaxy", body: `
+          <p>Most Galaxy phones have NFC. Turn it on in <b>Settings, Connections, NFC and contactless payments</b>.</p>
+          <p><b>Where to tap:</b> the middle of the back.</p>` },
+        pixel: { name: "Google Pixel", body: `
+          <p>Every Pixel has NFC. Turn it on in <b>Settings, Connected devices, Connection preferences, NFC</b>.</p>
+          <p><b>Where to tap:</b> the upper middle of the back, just below the camera bar.</p>` },
+        android: { name: "Other Android", body: `
+          <p>Most Android phones from the last several years have NFC. Open Settings and search for <b>NFC</b> to find the switch.</p>
+          <p><b>Where to tap:</b> usually the middle of the back. Move the card slowly if nothing happens.</p>
+          <p>If there's no NFC setting at all, the phone can't read the card.</p>` },
+      };
+      return `
+      <section class="wrap page-head"><h1>Will it work with my phone?</h1><p>Almost certainly. Here's how to check and where to hold the card.</p></section>
+      <section class="wrap" style="padding-bottom:96px">
+        <div class="seg" role="tablist" aria-label="Choose your phone" id="phoneTabs" style="max-width:640px">
+          ${Object.entries(PH).map(([k, v], i) => `<button type="button" role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${i === 0}" aria-pressed="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-phone="${k}">${v.name}</button>`).join("")}
+        </div>
+        ${Object.entries(PH).map(([k, v], i) => `<div class="prose phone-panel" role="tabpanel" id="panel-${k}" aria-labelledby="tab-${k}" tabindex="0"${i ? " hidden" : ""} style="margin-top:28px">${v.body}</div>`).join("")}
+        <div class="prose" style="margin-top:40px;border-top:1px solid var(--line);padding-top:24px">
+          <h2 style="margin-top:0">Still nothing?</h2>
+          <ul>
+            <li>Take the phone out of a thick or metal case.</li>
+            <li>Hold the card flat against the phone for a second instead of swiping past.</li>
+            <li>Make sure the screen is on and the phone is unlocked.</li>
+          </ul>
+          <p>Still stuck? <a href="#contact" data-topic="Card not working">Tell us which phone you have</a> and we'll help.</p>
+        </div>
+      </section>`;
+    },
+
+    contact() {
+      const topics = ["Question before ordering", "Team quote", "Engraving or logo", "Order question", "Card not working", "Something else"];
+      const topic = contactTopic || topics[0];
+      return `
+      <section class="wrap page-head"><h1>Contact us</h1><p>We usually reply within ${ph("[one business day]")}.</p></section>
+      <section class="wrap legal" style="grid-template-columns:1fr 1.4fr">
+        <div class="prose">
+          <h2 style="margin-top:0">Email</h2>
+          <p class="mono" id="supportEmail" style="font-size:15px;overflow-wrap:anywhere">${ph(BUSINESS.email)}</p>
+          <p><button type="button" class="btn ghost" id="copyEmail">Copy email address</button></p>
+          <h2>For a team quote</h2>
+          <p>Tell us how many cards you need, whether they're all the same design, and when you need them.</p>
+        </div>
+        ${CONTACT.formEndpoint ? `
+        <form class="prose" id="contactForm" novalidate>
+          <div class="two">
+            <div class="field"><label for="c-name">Your name</label><input type="text" id="c-name" name="name" autocomplete="name"></div>
+            <div class="field"><label for="c-email">Email</label><input type="text" inputmode="email" id="c-email" name="email" autocomplete="email" required aria-describedby="err-c-email"><span class="err" id="err-c-email" aria-live="polite"></span></div>
+          </div>
+          <div class="field"><label for="c-topic">What's it about?</label>
+            <select id="c-topic" name="topic">${topics.map(t => `<option${t === topic ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+          <div class="field"><label for="c-order">Order number <span>If you have one</span></label><input type="text" id="c-order" name="order"></div>
+          <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="message" rows="6" required aria-describedby="err-c-msg"></textarea><span class="err" id="err-c-msg" aria-live="polite"></span></div>
+          <p class="help">We use these details only to reply to you. See the <a href="#privacy">privacy policy</a>.</p>
+          <button type="submit" class="btn primary" style="margin-top:16px">Send message</button>
+          <p id="formStatus" role="status" style="margin-top:14px"></p>
+        </form>` : `
+        <div class="prose"><p class="help">The message form switches on once a form service is connected. Until then, email us at the address on the left.</p></div>`}
+      </section>`;
+    },
+
+    track() {
+      return `
+      <section class="wrap page-head"><h1>Where's my order?</h1><p>Your tracking link is in the shipping email we send when your order leaves.</p></section>
+      <section class="wrap" style="padding-bottom:96px">
+        <ol class="steps">
+          <li class="step"><h3>Order placed</h3><p>You get a confirmation email right away with your order number.</p></li>
+          <li class="step"><h3>Proof and engraving</h3><p>Customized and Business Pack orders: we email a proof, then engrave once you approve it. Onyx skips this step.</p></li>
+          <li class="step"><h3>Shipped</h3><p>Orders ship in ${ph(BUSINESS.shipTime)}. The shipping email has your tracking link.</p></li>
+        </ol>
+        <div class="prose" style="margin-top:40px;border-top:1px solid var(--line);padding-top:24px">
+          <h2 style="margin-top:0">Can't find the email?</h2>
+          <p>Check your spam or promotions folder for an email from ${ph(BUSINESS.email)}. If it's not there, <a href="#contact" data-topic="Order question">contact us</a> with your order number and we'll send the tracking link again.</p>
+        </div>
+      </section>`;
     },
 
     business() {
@@ -941,6 +1084,14 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
           <ul>${LEGAL.slice(0, 4).map(([k, t]) => `<li><a href="#${k}">${t}</a></li>`).join("")}</ul>
         </div>
         <div>
+          <h2>Help</h2>
+          <ul>
+            <li><a href="#phones">Will it work with my phone?</a></li>
+            <li><a href="#track">Where's my order?</a></li>
+            <li><a href="#contact">Contact us</a></li>
+          </ul>
+        </div>
+        <div>
           <h2>More</h2>
           <ul>
             <li><a href="#business">Business details</a></li>
@@ -950,11 +1101,14 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
         </div>
       </div>
       <div class="fine-print">
-        <span>Demo storefront. No real orders are placed and no payment is taken.</span>
+        <span>${LIVE ? `© ${new Date().getFullYear()} ${ph(BUSINESS.legalName)}` : "Demo storefront. No real orders are placed and no payment is taken."}</span>
         <span>Works with most phones that have NFC turned on.</span>
       </div>`;
   }
 
+  function linkField(help) {
+    return `<div class="field"><label for="f-link">Link the card opens <span>Optional</span></label><input type="text" id="f-link" inputmode="url" autocomplete="url" spellcheck="false" placeholder="yourwebsite.com" value="${esc(draft.link)}" aria-describedby="link-help err-link"><span class="help" id="link-help">${help}</span><span class="err" id="err-link" aria-live="polite"></span></div>`;
+  }
   function nameFields() {
     return `<div class="two">
       <div class="field"><label for="f-name">Name on card</label><input type="text" id="f-name" maxlength="28" autocomplete="name" placeholder="${SAMPLE.name}" value="${esc(draft.name)}" aria-describedby="err-name"><span class="err" id="err-name" aria-live="polite"></span></div>
@@ -1033,10 +1187,58 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
   function wire(r) {
     if (r.name === "product" && PRODUCTS[r.arg]) wireProduct(r.arg);
     if (r.name === "cart") { wireCart(); rollCart(); }
+    if (r.name === "phones") wirePhones();
+    if (r.name === "contact") wireContact();
     if (r.name === "cookies") document.getElementById("clearData").onclick = () => {
       try { localStorage.removeItem("handshake-cart"); localStorage.removeItem("handshake-cookie-notice"); } catch (e) {}
       cart = []; updateCount(); toast("Your cart and settings were removed from this browser.");
     };
+  }
+
+  function wirePhones() {
+    const tabs = [...view.querySelectorAll("[data-phone]")];
+    const pick = (t, focus) => {
+      tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.setAttribute("aria-pressed", on); x.tabIndex = on ? 0 : -1; document.getElementById("panel-" + x.dataset.phone).hidden = !on; });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.onclick = () => pick(t);
+      t.onkeydown = e => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); }
+      };
+    });
+  }
+
+  function wireContact() {
+    const copy = document.getElementById("copyEmail");
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(BUSINESS.email); toast("Email address copied."); }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById("supportEmail")); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Press Ctrl+C or Cmd+C to copy the selected address."); }
+    };
+    const form = document.getElementById("contactForm");
+    if (!form) return;
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const email = form.email, msg = form.message, status = document.getElementById("formStatus");
+      let first = null;
+      [["err-c-email", email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? "" : "Enter your email so we can reply."],
+       ["err-c-msg", msg, msg.value.trim() ? "" : "Write a message."]].forEach(([id, el, m]) => {
+        document.getElementById(id).textContent = m;
+        m ? el.setAttribute("aria-invalid", "true") : el.removeAttribute("aria-invalid");
+        if (m && !first) first = el;
+      });
+      if (first) { first.focus(); return; }
+      const btn = form.querySelector("[type=submit]");
+      btn.disabled = true; status.textContent = "Sending...";
+      try {
+        const res = await fetch(CONTACT.formEndpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error(res.status);
+        form.reset(); status.textContent = "Thanks, your message was sent. We'll reply by email.";
+      } catch (err) {
+        status.textContent = `Your message couldn't be sent. Email us at ${BUSINESS.email} instead.`;
+      } finally { btn.disabled = false; }
+    });
   }
 
   function wireProduct(id) {
@@ -1117,7 +1319,7 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
       }
     };
     const bind = (elId, key) => { const el = $(elId); if (el) el.addEventListener("input", () => { draft[key] = el.value; el.removeAttribute("aria-invalid"); refresh(); }); };
-    bind("f-name", "name"); bind("f-role", "role"); bind("f-company", "company"); bind("f-team", "team");
+    bind("f-name", "name"); bind("f-role", "role"); bind("f-company", "company"); bind("f-team", "team"); bind("f-link", "link");
 
     const sw = $("swatches");
     const setColor = c => {
@@ -1174,11 +1376,12 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
     // Engraved products need real text from the customer, never the sample preview text.
     const invalid = (fieldId, errId, msg) => { $(fieldId).setAttribute("aria-invalid", "true"); $(errId).textContent = msg; return true; };
     const validate = () => {
-      ["err-name", "err-company", "err-team"].forEach(e => { if ($(e)) $(e).textContent = ""; });
+      ["err-name", "err-company", "err-team", "err-link"].forEach(e => { if ($(e)) $(e).textContent = ""; });
       let bad = false, firstBad = null;
       const mark = (f, e, m) => { bad = invalid(f, e, m); firstBad = firstBad || $(f); };
       if (id === "custom" && !draft.name.trim()) mark("f-name", "err-name", "Enter the name to engrave.");
       if (id === "pack" && !draft.company.trim() && !draft.logo) mark("f-company", "err-company", "Enter a company name or upload a logo.");
+      if (draft.link.trim() && normalizeLink(draft.link) === null) mark("f-link", "err-link", "Enter a web address like yourwebsite.com, an email address or a phone number.");
       if (id === "pack" && teamNames().length > draft.packSize) mark("f-team", "err-team", `The pack has ${draft.packSize} cards. Remove ${teamNames().length - draft.packSize} names.`);
       if (firstBad) firstBad.focus();
       return !bad;
@@ -1191,9 +1394,11 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
       if (id === "onyx") { unit = PRODUCTS.onyx.price; desc = "Matte black, no engraving"; }
       else if (id === "custom") { unit = PRODUCTS.custom.price; desc = `Engraved Onyx · ${draft.name}${draft.role ? " · " + draft.role : ""}${draft.logo ? " · Logo" : ""}`; }
       else { unit = packPrice(); q = 1; desc = `${draft.packSize} cards · ${draft.company || "Logo only"} · ${teamNames().length} names · ${COLOR_NAMES[draft.color] || draft.color.toUpperCase()} · ${FINISHES[draft.finish].label}${draft.logo ? " · Logo" : ""}`; }
+      const link = normalizeLink(draft.link) || "";
+      desc += link ? ` · Opens ${shortLink(link)}` : " · Link to send later";
       const key = JSON.stringify([id, desc, o.logo || "", draft.team]);
       const hit = cart.find(l => l.key === key);
-      hit ? hit.qty += q : cart.push({ key, id, unit, desc, qty: q, card: o, team: id === "pack" ? teamNames() : undefined });
+      hit ? hit.qty += q : cart.push({ key, id, unit, desc, qty: q, card: o, link, logoName: draft.logo ? draft.logoName : "", team: id === "pack" ? teamNames() : undefined });
       save(); updateCount(true);
       toast(`Added ${id === "pack" ? "Business Pack" : q + " × " + PRODUCTS[id].name} <a href="#cart">View cart</a>`);
     };
@@ -1218,8 +1423,23 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
       const terms = document.getElementById("c-terms"), err = document.getElementById("err-terms");
       if (!terms.checked) { err.textContent = "Tick the box to agree to the terms before checking out."; terms.setAttribute("aria-invalid", "true"); terms.focus(); return; }
       err.textContent = ""; terms.removeAttribute("aria-invalid");
-      toast("Checkout is coming soon. This is a demo store and no payment is taken.");
+      if (!LIVE) { toast("Checkout is coming soon. This is a demo store and no payment is taken."); return; }
+      location.assign(shopifyCartUrl(document.getElementById("c-news").checked));
     });
+  }
+
+  // Shopify cart link: variant:quantity pairs, plus the engraving details as the order note.
+  function shopifyCartUrl(newsletter) {
+    const qty = {};
+    cart.forEach(l => { const v = CHECKOUT.variants[l.id]; qty[v] = (qty[v] || 0) + l.qty; });
+    const note = cart.map((l, i) => [
+      `${i + 1}. ${PRODUCTS[l.id].name} × ${l.qty}: ${l.desc}`,
+      l.team && l.team.length ? `   Names: ${l.team.join(", ")}` : "",
+      l.logoName ? `   Logo file: ${l.logoName} (customer will send it by email)` : "",
+    ].filter(Boolean).join("\n")).join("\n");
+    const params = new URLSearchParams({ note });
+    params.set("attributes[Marketing emails]", newsletter ? "Yes" : "No");
+    return `https://${CHECKOUT.shopifyDomain}/cart/${Object.entries(qty).map(([v, n]) => `${v}:${n}`).join(",")}?${params}`;
   }
 
   // Prices roll from their old value to the new one instead of jumping.
@@ -1329,6 +1549,7 @@ footer .fine-print { margin-top: 28px; padding-top: 20px; border-top: 1px solid 
     }
   }
   view.addEventListener("click", e => { const s = e.target.closest("[data-demo]"); if (s) tapDemo(s); });
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href="#contact"]'); if (a) contactTopic = a.dataset.topic || ""; });
 
   // Onyx and Customized tiles spin around once the first time the pointer reaches them.
   view.addEventListener("pointerover", e => {

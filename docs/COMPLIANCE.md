@@ -10,6 +10,8 @@ This is what was checked on the storefront and what changed. Items marked **Owne
 | Analytics, ad pixels, chat widgets | None | None |
 | Payment provider | None (demo checkout) | None. **Owner:** when you add one (Stripe, Shopify, etc.), name it in the privacy policy and update the cookie policy if it sets cookies |
 | Other scripts | None | None. The page loads no external scripts |
+| Shopify (when connected) | Not used | Checkout opens on Shopify's own site. The site loads no Shopify script |
+| Form service (when connected) | Not used | The contact form posts to it only when someone sends a message |
 
 ## Cookies and storage
 
@@ -58,7 +60,7 @@ There were no reviews on the site. A reviews section now shows an honest empty s
 
 ## Emails
 
-`emails/order-confirmation.html` (transactional) and `emails/marketing.html` (needs a one-click unsubscribe link and your postal address). Send marketing only to people who ticked the box.
+`emails/order-confirmation.html`, `emails/engraving-proof.html` and `emails/shipped.html` are transactional. `emails/marketing.html` needs a one-click unsubscribe link and your postal address. Send marketing only to people who ticked the box.
 
 ## Fonts
 
@@ -69,4 +71,8 @@ Archivo and JetBrains Mono are under the SIL Open Font License 1.1. License file
 1. Fill in `BUSINESS` in `src/store.html`: legal name, address, email, phone, registration or tax ID, governing law and shipping time.
 2. Fill in the highlighted items in the privacy and refund policies: providers, retention periods, return shipping and warranty length.
 3. Have a lawyer review the four policies.
-4. Connect a real checkout and email provider, then update the privacy policy with their names.
+4. Connect checkout: create Onyx, Customized and Business Pack in Shopify, then fill in `CHECKOUT` in `src/store.html` with the store domain and each product's variant ID. The demo labels switch off automatically.
+5. Connect a contact form: sign up for a form service and paste its endpoint into `CONTACT.formEndpoint`. Name it in the privacy policy.
+6. The site now promises a proof email before engraving. Send `emails/engraving-proof.html` for every Customized and Business Pack order, or remove that line.
+7. Add real photos: put them in `photos/` and list them in `PHOTOS`.
+8. Fill in the reply time on the contact page.
