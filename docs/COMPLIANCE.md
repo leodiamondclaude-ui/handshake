@@ -6,7 +6,7 @@ This is what was checked on the storefront and what changed. Items marked **Owne
 
 | Service | Was | Now |
 | --- | --- | --- |
-| Google Fonts (fonts.googleapis.com, fonts.gstatic.com) | Loaded on every page view, sending each visitor's IP address to Google | Removed. Fonts are self-hosted in `fonts/` |
+| Google Fonts (fonts.googleapis.com, fonts.gstatic.com) | Loaded on every page view, sending each visitor's IP address to Google | Removed. The site now uses built-in system fonts |
 | Analytics, ad pixels, chat widgets | None | None |
 | Payment provider | None (demo checkout) | None. **Owner:** when you add one (Stripe, Shopify, etc.), name it in the privacy policy and update the cookie policy if it sets cookies |
 | Other scripts | None | None. The page loads no external scripts |
@@ -64,7 +64,7 @@ There were no reviews on the site. A reviews section now shows an honest empty s
 
 ## Fonts
 
-Archivo and JetBrains Mono are under the SIL Open Font License 1.1. License files are in `fonts/`, and the site credits them on its "Font licenses" page.
+The site uses each device's built-in system fonts, so it downloads no font files and needs no font licenses.
 
 ## Owner to-do before launch
 
